@@ -61,6 +61,10 @@ func SessionCreatorWithCommand(hostname string, remoteCmd string) {
 	}
 }
 
+func buildDisableMouseArgs(session string) []string {
+	return []string{"set-option", "-t", session, "mouse", "off"}
+}
+
 func createSessionWithCommand(hostname string, remoteCmd string) error {
 	if tmuxId == "" {
 		tmuxId = generateTmuxSessionId()
@@ -71,7 +75,12 @@ func createSessionWithCommand(hostname string, remoteCmd string) error {
 		sshArgs := append([]string{"ssh"}, buildSSHArgsWithCommand(hostname, remoteCmd)...)
 		tmuxArgs := append([]string{"new-session", "-d", "-s", tmuxId}, sshArgs...)
 		initCmd := exec.Command("tmux", tmuxArgs...)
-		return initCmd.Run()
+		if err := initCmd.Run(); err != nil {
+			return err
+		}
+		if err := exec.Command("tmux", buildDisableMouseArgs(tmuxId)...).Run(); err != nil {
+			fmt.Printf("Error disabling mouse mode: %v\n", err)
+		}
 	}
 	return nil
 }

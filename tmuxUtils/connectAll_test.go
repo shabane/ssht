@@ -88,3 +88,11 @@ func TestWrapHoldCommand(t *testing.T) {
 		t.Errorf("expected wrapped command to wait for Enter, got %q", wrapped)
 	}
 }
+
+func TestBuildDisableMouseArgs(t *testing.T) {
+	args := buildDisableMouseArgs("ssht-1234567890")
+	expected := []string{"set-option", "-t", "ssht-1234567890", "mouse", "off"}
+	if !reflect.DeepEqual(args, expected) {
+		t.Errorf("expected %v, got %v", expected, args)
+	}
+}
